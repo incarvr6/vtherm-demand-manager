@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VTherm Demand Manager",
+        "description": "Choose VTherm room thermostats. Output is initially disabled; use Configure to preview all calculation settings before enabling it.",
+        "data": {
+          "rooms": "VTherm rooms",
+          "output_enabled": "Send demand to the heating panel",
+          "panel_service": "ESPHome VT demand action"
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Select at least one VT room and a valid ESPHome VT demand action.",
+      "preview_invalid": "The preview is invalid. Correct the reported input or calculation before saving.",
+      "confirm_removal": "Confirm the listed room removals before saving.",
+      "settings_changed": "Another session changed the settings. Close this form and reopen Configure; nothing was saved.",
+      "already_configured": "A demand manager is already configured."
+    },
+    "abort": {
+      "already_configured": "A demand manager is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "VTherm Demand Manager",
+        "description": "Edit settings in any section, then open Preview and save. Leaving the flow does not change the running manager.",
+        "menu_options": {
+          "rooms": "Participating rooms",
+          "calculation": "Calculation method",
+          "weights": "Room weights",
+          "output": "Output and adjustment",
+          "preview": "Preview and save",
+          "boiler_signals": "Boiler signals"
+        }
+      },
+      "rooms": {
+        "title": "Participating rooms",
+        "description": "Choose the rooms that can request heat. Current selections are retained, including unavailable rooms. New VT rooms are never added automatically. {error}",
+        "data": {
+          "rooms": "VTherm rooms"
+        }
+      },
+      "calculation": {
+        "title": "Calculation method",
+        "description": "Highest demand preserves the current behaviour. Averages can reduce the output even when one room is cold. Custom templates must return a number from 0 to 100. Variables: rooms, active_rooms, highest, average, weighted_average, weighted_highest, total, room_count and active_count. Each room has entity, name, percent, deficit and weight. A zero-demand/Off system always sends zero, regardless of a template or offset. {error}",
+        "data": {
+          "calculation": "Method",
+          "average_active_only": "Exclude zero-demand and Off rooms from averages",
+          "unavailable_policy": "If a selected room has invalid data",
+          "deficit_mode": "Room temperature deficit sent to controller",
+          "custom_template": "Custom calculation (used only with Custom template)"
+        }
+      },
+      "weights": {
+        "title": "Room weights",
+        "description": "1 is neutral; 2 gives a room twice the weight. Weights affect Weighted average and Highest weighted demand only. They do not change the radiator valve command. {error}"
+      },
+      "output": {
+        "title": "Output and adjustment",
+        "description": "Output = calculated demand × gain + offset, limited by the output range. Minimum output applies only to a positive request; Off and zero remain zero. The activation threshold is applied before adjustments. Flow-temperature limits remain on the heating panel. Disabling output withdraws its existing request. {error}",
+        "data": {
+          "rooms": "VTherm rooms",
+          "output_enabled": "Send demand to the heating panel",
+          "panel_service": "ESPHome VT demand action",
+          "gain": "Demand multiplier",
+          "offset": "Demand offset (percentage points)",
+          "minimum_output": "Minimum positive output (%)",
+          "maximum_output": "Maximum output (%)",
+          "activation_threshold": "Ignore calculated demand at or below (%)",
+          "heartbeat_seconds": "Backup heartbeat (seconds)"
+        }
+      },
+      "preview": {
+        "title": "Preview and save",
+        "description": "This preview sends no command.\n\n{rooms}\n\nMethod: {calculation}\nCalculated: {base}% → adjusted output: {output}%\n{tuning}\nDriver: {driver}\nStatus: {reason}\nPanel output: {mode}\n\nAdded rooms: {added}\nRemoved rooms: {removed}\n\nCheck Save changes and submit to apply this configuration.",
+        "data": {
+          "confirm_removed": "I intend to remove the rooms listed above",
+          "save": "Save changes"
+        }
+      },
+      "boiler_signals": {
+        "title": "Boiler signals",
+        "description": "For diagnostics, select flame, CH valve, DHW valve and OpenTherm connectivity. For the optional low-load pause, enable the switch and also select CH enable and CH mode. {error}",
+        "data": {
+          "boiler_flame": "Burner flame",
+          "boiler_ch_valve": "Confirmed space-heating valve position",
+          "boiler_dhw_valve": "Confirmed cylinder valve position",
+          "boiler_connected": "OpenTherm connected",
+          "boiler_heat_enabled": "Central heating enabled",
+          "boiler_ch_mode": "Panel central heating mode",
+          "low_load_pause_enabled": "Enable the low-load pause"
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Check the room selection, numeric limits and template. Details are shown above.",
+      "preview_invalid": "The preview is invalid. Correct the reported input or calculation before saving.",
+      "confirm_removal": "Confirm the listed room removals before saving.",
+      "settings_changed": "Another session changed the settings. Close this form and reopen Configure; nothing was saved.",
+      "already_configured": "A demand manager is already configured."
+    }
+  }
+}
