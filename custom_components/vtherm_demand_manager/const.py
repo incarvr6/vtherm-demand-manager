@@ -1,6 +1,6 @@
 """Configuration shared by the UI and the demand calculation."""
 DOMAIN = "vtherm_demand_manager"
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 CONF_ROOMS = "rooms"
 CONF_OUTPUT = "output_enabled"
 CONF_SERVICE = "panel_service"

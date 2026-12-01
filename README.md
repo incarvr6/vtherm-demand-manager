@@ -4,6 +4,8 @@ A Home Assistant custom integration that combines demand from selected [Versatil
 
 It supports highest demand, averages, weighted calculations, capped sum and a custom Jinja template. It exposes the driving room, the base and adjusted demand, input validity and the publication status. It uses VTherm's final valve commands to exclude valves commanded closed. A command percentage describes the requested position.
 
+If a selected VTherm entity reports `auto` or `heat_cool`, it contributes demand only when its current action is `heating` and the usual demand and valve checks pass. An idle, cooling or unknown action contributes zero while the other rooms continue to be evaluated. For a target range, the heating deficit uses the lower setpoint.
+
 ## Install
 
 1. Copy `custom_components/vtherm_demand_manager` into your Home Assistant configuration's `custom_components` folder and restart Home Assistant.

@@ -240,7 +240,7 @@ class CalculationTests(unittest.TestCase):
 
     def test_invalid_inputs_and_policy(self):
         variants = [None, room(mode="unavailable"), room(float("nan")), room(True),
-                    room(101), room(ready=False), room(temp=None), room(temp=-100), room(mode="auto")]
+                    room(101), room(ready=False), room(temp=None), room(temp=-100), room(mode="dry")]
         for invalid in variants:
             s = {"climate.a": room(70), "climate.b": invalid}
             with self.subTest(invalid=invalid):
@@ -253,6 +253,41 @@ class CalculationTests(unittest.TestCase):
                 self.assertEqual(r["percent"], 70)
                 self.assertIn("Ignoring", r["reason"])
         self.assertFalse(calc.calculate({}, config(unavailable_policy="ignore"))["valid"])
+
+    def test_automatic_mode_without_confirmed_heating_keeps_other_rooms_running(self):
+        for mode in ("auto", "heat_cool"):
+            for action in (None, "idle", "cooling", "off", "unknown"):
+                with self.subTest(mode=mode, action=action):
+                    states = {
+                        "climate.a": room(35),
+                        "climate.b": room(90, mode=mode, hvac_action=action),
+                    }
+                    result = calc.calculate(states, config())
+                    self.assertTrue(result["valid"])
+                    self.assertEqual(result["percent"], 35)
+                    self.assertEqual(result["excluded_rooms"], [])
+                    self.assertEqual(result["rooms"][1]["percent"], 0)
+
+    def test_automatic_heating_keeps_valve_checks_and_uses_heating_setpoint(self):
+        for mode in ("auto", "heat_cool"):
+            with self.subTest(mode=mode):
+                states = {
+                    "climate.a": room(35),
+                    "climate.b": room(65, mode=mode, hvac_action="heating", temp=20,
+                                      target=None, target_temp_low=22, target_temp_high=26),
+                }
+                result = calc.calculate(states, config())
+                self.assertTrue(result["valid"])
+                self.assertEqual((result["percent"], result["deficit"]), (65, 2))
+                states["climate.b"].attributes["vtherm_over_climate_valve"]["underlying_valves"][
+                    "number.trv_opening"
+                ]["last_sent_opening_value"] = 0
+                self.assertEqual(calc.calculate(states, config())["percent"], 35)
+
+        states["climate.b"] = room(65, mode="auto", hvac_action="heating", target=21)
+        self.assertEqual(calc.calculate(states, config())["deficit"], 1)
+        states["climate.b"] = room(65, mode="auto", hvac_action="heating", ready=False)
+        self.assertFalse(calc.calculate(states, config())["valid"])
 
     def test_gain_floor_ceiling_and_threshold(self):
         s = {"climate.a": room(20), "climate.b": room(0)}

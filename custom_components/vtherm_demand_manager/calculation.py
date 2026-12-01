@@ -113,15 +113,21 @@ def calculate(states, config, render_template=None):
             reason = "Unavailable"
         else:
             a = state.attributes
+            mode = state.state.lower()
+            automatic = mode in ("auto", "heat_cool")
             row.update(name=a.get("friendly_name", entity), state=state.state)
-            if state.state.lower() in ("off", "sleep"):
+            if mode in ("off", "sleep"):
                 row["usable"] = True
-            elif state.state.lower() != "heat":
+            elif automatic and a.get("hvac_action") != "heating":
+                row.update(usable=True, reason="Automatic mode has no confirmed heating action")
+            elif mode != "heat" and not automatic:
                 reason = "Unsupported mode"
             else:
                 try:
-                    pct, temp, target = (number(a.get(k)) for k in
-                                         ("valve_open_percent", "current_temperature", "temperature"))
+                    pct = number(a.get("valve_open_percent"))
+                    temp = number(a.get("current_temperature"))
+                    target_value = a.get("target_temp_low") if automatic else None
+                    target = number(a.get("temperature") if target_value is None else target_value)
                     if not 0 <= pct <= 100 or not -50 <= target-temp <= 50 or a.get("is_ready") is not True:
                         raise ValueError("VTherm not ready or invalid percentage")
                     opening = valve_opening(a)

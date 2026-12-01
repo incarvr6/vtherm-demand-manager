@@ -1,7 +1,7 @@
 {
   "domain": "vtherm_demand_manager",
   "name": "VTherm Demand Manager",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "after_dependencies": ["recorder"],
   "documentation": "https://www.versatile-thermostat.org/en/docs/feature-central-boiler/",
   "requirements": [],
